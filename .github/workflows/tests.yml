@@ -4,18 +4,15 @@ jobs:
   appleclang:
     strategy:
       matrix:
-        macos: [10.15, 11, 12.1]
         standard: [17, 20]
       fail-fast: false
-    name: "AppleClang (MacOS ${{ matrix.macos }}, C++${{ matrix.standard }})"
-    runs-on: macos-${{ matrix.macos }}
+    name: "AppleClang (x86_64, C++${{ matrix.standard }})"
+    runs-on: xcode-27
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v7
       - run: c++ -v
-      - run: make CXX=c++ CXX_STANDARD=2a
-        if: ${{ matrix.standard == '20' }}
-      - run: make CXX=c++ CXX_STANDARD=17
-        if: ${{ matrix.standard == '17' }}
+      - run: make CXX="c++ -arch x86_64" CXX_STANDARD=${{ matrix.standard }}
+      - run: lipo tests/ci.o -verify_arch x86_64
   gcc:
     strategy:
       matrix:
